@@ -31,15 +31,55 @@ model User {
 }
 
 model College {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  domain      String   @unique
-  isVerified  Boolean  @default(false)
+  id          String       @id @default(cuid())
+  name        String       @unique
+  domain      String       @unique
+  isVerified  Boolean      @default(false)
   address     String?
   city        String?
   state       String?
   country     String?
   users       User[]
+  departments Department[]
+  clubs       Club[]
+  venues      Venue[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
+}
+
+model Club {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
+}
+
+model Venue {
+  id          String   @id @default(cuid())
+  name        String
+  capacity    Int?
+  location    String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
 }
