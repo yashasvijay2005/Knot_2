@@ -26,6 +26,12 @@ model User {
   collegeId String?
   college   College? @relation(fields: [collegeId], references: [id])
   isVerified Boolean @default(false)
+
+  // Relations
+  departments Department[]
+  clubs       Club[]       @relation("ClubMembers")
+  clubManaged Club[]       @relation("ClubManagers")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -39,7 +45,68 @@ model College {
   city        String?
   state       String?
   country     String?
+
+  // Relations
   users       User[]
+  departments Department[]
+  clubs       Club[]
+  venues      Venue[]
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
+
+  // Head of department (optional user)
+  headId      String?
+  head        User?    @relation(fields: [headId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
+}
+
+model Club {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
+
+  // Club Manager/President
+  managerId   String?
+  manager     User?    @relation("ClubManagers", fields: [managerId], references: [id])
+
+  // Members
+  members     User[]   @relation("ClubMembers")
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
+}
+
+model Venue {
+  id          String   @id @default(cuid())
+  name        String
+  capacity    Int
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id])
+
+  // Location details for Campus Navigation
+  building    String?
+  roomNumber  String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, collegeId])
 }
